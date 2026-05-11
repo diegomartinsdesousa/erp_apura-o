@@ -1,0 +1,44 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  /* Conta Azul–inspired tokens */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f4f6f9;
+  --color-page: #eef1f6;
+  --color-ink: #1e293b;
+  --color-ink-muted: #64748b;
+  --color-ca-rail: #1e3a5f;
+  --color-ca-rail-hover: #243d63;
+  --color-ca-subnav: #e8f2fa;
+  --color-ca-subnav-active: #d4e8f7;
+  --color-ca-border: #dce3ed;
+  --color-ca-primary: #1a73e8;
+  --color-ca-primary-hover: #155fc5;
+}
+
+@layer base {
+  /* ~19px a partir de 16px no navegador — aumenta text-sm/base/lg e espaçamentos em rem em todo o app */
+  html {
+    font-size: 118.75%;
+    @apply antialiased;
+  }
+
+  body {
+    @apply m-0 min-h-dvh bg-page font-sans text-base leading-relaxed text-ink;
+  }
+
+  #root {
+    @apply min-h-dvh;
+  }
+
+  @media print {
+    body {
+      background: #fff !important;
+    }
+  }
+}
