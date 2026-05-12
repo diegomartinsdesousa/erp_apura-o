@@ -53,8 +53,10 @@ const sections: Section[] = [
     icon: Layers,
     items: [
       { to: '/nfse', label: 'Notas fiscais de serviço' },
+      { to: '/apuracao-pgdas', label: 'Apuração PGDAS' },
       { to: '/pgdas', label: 'Importar PGDAS' },
       { to: '/fator-r', label: 'Fator R' },
+      { to: '/transmitir-simples-nacional', label: 'Transmitir Simples Nacional' },
     ],
   },
   {
@@ -71,7 +73,13 @@ const sections: Section[] = [
 function sectionIdForPath(pathname: string): string {
   if (pathname === '/') return 'home'
   if (pathname.startsWith('/empresas') || pathname.startsWith('/contadores')) return 'cadastros'
-  if (pathname.startsWith('/nfse') || pathname.startsWith('/pgdas') || pathname.startsWith('/fator-r'))
+  if (
+    pathname.startsWith('/nfse') ||
+    pathname.startsWith('/apuracao-pgdas') ||
+    pathname.startsWith('/pgdas') ||
+    pathname.startsWith('/fator-r') ||
+    pathname.startsWith('/transmitir-simples-nacional')
+  )
     return 'fiscal'
   if (pathname.startsWith('/serpro-das') || pathname.startsWith('/busca-nfse-nacional')) return 'integracoes'
   return 'home'

@@ -8,10 +8,12 @@ import { EmpresaEditarPage } from './pages/EmpresaEditarPage'
 import { EmpresaNovaPage } from './pages/EmpresaNovaPage'
 import { EmpresasPage } from './pages/EmpresasPage'
 import { FatorRPage } from './pages/FatorRPage'
+import { ApuracaoPgdasPage } from './pages/ApuracaoPgdasPage'
 import { NfsePage } from './pages/NfsePage'
 import { PgdasPage } from './pages/PgdasPage'
 import { BuscaNfseNacionalPage } from './pages/BuscaNfseNacionalPage'
 import { SerproDasPage } from './pages/SerproDasPage'
+import { TransmitirSimplesNacionalPage } from './pages/TransmitirSimplesNacionalPage'
 
 export default function App() {
   return (
@@ -26,10 +28,12 @@ export default function App() {
           <Route path="contadores/nova" element={<ContadorNovaPage />} />
           <Route path="contadores/:id/editar" element={<ContadorEditarPage />} />
           <Route path="nfse" element={<NfsePage />} />
+          <Route path="apuracao-pgdas" element={<ApuracaoPgdasPage />} />
           <Route path="serpro-das" element={<SerproDasPage />} />
           <Route path="busca-nfse-nacional" element={<BuscaNfseNacionalPage />} />
           <Route path="pgdas" element={<PgdasPage />} />
           <Route path="fator-r" element={<FatorRPage />} />
+          <Route path="transmitir-simples-nacional" element={<TransmitirSimplesNacionalPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

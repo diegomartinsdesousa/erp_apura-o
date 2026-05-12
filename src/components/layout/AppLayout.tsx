@@ -10,10 +10,12 @@ const titles: Record<string, string> = {
   '/contadores': 'Contadores',
   '/contadores/nova': 'Novo contador',
   '/nfse': 'Notas fiscais de serviço',
+  '/apuracao-pgdas': 'Apuração PGDAS',
   '/serpro-das': 'Serpro · DAS',
   '/busca-nfse-nacional': 'Busca NFSe nacional',
   '/pgdas': 'Importar PGDAS',
   '/fator-r': 'Fator R',
+  '/transmitir-simples-nacional': 'Transmitir Simples Nacional',
 }
 
 export function AppLayout() {

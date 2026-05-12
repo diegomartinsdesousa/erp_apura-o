@@ -21,6 +21,15 @@ import {
   loadBuscaNfseConfig,
 } from '../data/buscaNfseConfigStorage'
 import { EMPRESAS_CHANGED_EVENT, EMPRESAS_STORAGE_KEY, loadEmpresas } from '../data/empresasStorage'
+import type { NfseEmitidaCachedRow } from '../data/nfseEmitidasCache'
+import {
+  addCalendarMonths,
+  formatCompetenciaTitulo,
+  loadNfseListCache,
+  pickDefaultCompetenciaFromRows,
+  rowMatchesCompetencia,
+  saveNfseListCache,
+} from '../data/nfseEmitidasCache'
 import { PortalDropdown } from '../components/ui/PortalDropdown'
 import { fetchAllNfseEmitidasPages, postNfseDetalhes } from '../lib/infosimplesNfseDetalhes'
 import { cnpjDigits, formatCnpjInput } from '../lib/cnpj'
@@ -29,18 +38,7 @@ import type { NfseEmitidaRow } from '../types/infosimplesNfseEmitidas'
 const fmt = (n: number) =>
   n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
-type Row = {
-  id: string
-  date: string
-  numero: string
-  venda: string
-  cliente: string
-  valor: number
-  situacao: 'emitida' | 'falha' | 'cancelada' | 'aberto' | 'transmissao'
-  /** Texto retornado pelo portal (quando existir). */
-  situacaoTexto?: string
-  chaveAcesso?: string
-}
+type Row = NfseEmitidaCachedRow
 
 const situacaoBadge: Record<
   Row['situacao'],
@@ -112,28 +110,6 @@ function emitidaToRow(row: NfseEmitidaRow, idx: number): Row {
     situacaoTexto: st || undefined,
     chaveAcesso: chaveDigitos.length > 0 ? chaveDigitos : undefined,
   }
-}
-
-const NFSE_LIST_CACHE_PREFIX = 'erp-apuracao-nfse-emitidas-cache-v1'
-
-function nfseListCacheKey(empresaId: string): string {
-  return `${NFSE_LIST_CACHE_PREFIX}:${empresaId}`
-}
-
-function loadNfseListCache(empresaId: string): Row[] | null {
-  if (!empresaId) return null
-  try {
-    const raw = localStorage.getItem(nfseListCacheKey(empresaId))
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as unknown
-    return Array.isArray(parsed) ? (parsed as Row[]) : null
-  } catch {
-    return null
-  }
-}
-
-function saveNfseListCache(empresaId: string, list: Row[]): void {
-  localStorage.setItem(nfseListCacheKey(empresaId), JSON.stringify(list))
 }
 
 /** Corpo comum às consultas NFS-e do portal (login CPF ou CNPJ da empresa + senha). */
@@ -228,58 +204,6 @@ function totalsFromRows(rows: Row[]) {
   }
   const total = z.aberto + z.transmissao + z.emitida + z.falha + z.cancelada
   return { ...z, total }
-}
-
-/** Competência típica do portal: MM/AAAA ou M/AAAA (coluna competência da API). */
-function parseCompetenciaMesAno(text: string | undefined): { month: number; year: number } | null {
-  if (!text?.trim()) return null
-  const t = text.trim()
-  const mmYy = /^(\d{1,2})\s*[\/\-]\s*(\d{4})$/u.exec(t)
-  if (mmYy) {
-    const month = parseInt(mmYy[1], 10)
-    const year = parseInt(mmYy[2], 10)
-    if (month >= 1 && month <= 12 && year >= 2000 && year <= 2100) return { month, year }
-  }
-  const yyMm = /^(\d{4})\s*[\/\-]\s*(\d{1,2})$/u.exec(t)
-  if (yyMm) {
-    const year = parseInt(yyMm[1], 10)
-    const month = parseInt(yyMm[2], 10)
-    if (month >= 1 && month <= 12 && year >= 2000 && year <= 2100) return { month, year }
-  }
-  return null
-}
-
-function addCalendarMonths(year: number, month: number, delta: number): { year: number; month: number } {
-  const d = new Date(year, month - 1 + delta, 1)
-  return { year: d.getFullYear(), month: d.getMonth() + 1 }
-}
-
-function formatCompetenciaTitulo(month: number, year: number): string {
-  const raw = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
-    new Date(year, month - 1, 1),
-  )
-  if (!raw.length) return raw
-  const lower = raw.toLocaleLowerCase('pt-BR')
-  return lower.charAt(0).toLocaleUpperCase('pt-BR') + lower.slice(1)
-}
-
-function rowMatchesCompetencia(row: Row, year: number, month: number): boolean {
-  const p = parseCompetenciaMesAno(row.venda)
-  if (!p) return false
-  return p.year === year && p.month === month
-}
-
-/** Maior (ano, mês) encontrado na lista — útil para abrir já no período mais recente com dados. */
-function pickDefaultCompetenciaFromRows(rows: Row[]): { year: number; month: number } | null {
-  let best: { year: number; month: number } | null = null
-  for (const r of rows) {
-    const p = parseCompetenciaMesAno(r.venda)
-    if (!p) continue
-    if (!best || p.year > best.year || (p.year === best.year && p.month > best.month)) {
-      best = { year: p.year, month: p.month }
-    }
-  }
-  return best
 }
 
 export function NfsePage() {
